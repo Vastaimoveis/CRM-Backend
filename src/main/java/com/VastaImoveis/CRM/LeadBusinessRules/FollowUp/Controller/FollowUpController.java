@@ -165,6 +165,24 @@ public class FollowUpController {
                 );
     }
 
+    @PostMapping("/{id}/clone")
+    @PreAuthorize("hasAuthority('LEAD_ASSIGN')")
+    public ResponseEntity<ApiResponse<FollowUpResponseDTO>> clone(
+            @PathVariable UUID id
+    ){
+        FollowUpResponseDTO cloned =
+                service.cloneFollowUp(id);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(
+                        new ApiResponse<>(
+                                true,
+                                cloned,
+                                "Follow-up reagendado com sucesso"
+                        )
+                );
+    }
+
     @GetMapping("/current")
     @PreAuthorize("hasAnyAuthority('FOLLOWUP_VIEW_ALL')")
     public ResponseEntity<ApiResponse<Page<FollowUpResponseDTO>>> findCurrent(
@@ -329,18 +347,17 @@ public class FollowUpController {
         );
     }
 
-    @PostMapping("/{id}/cancel")
+    @DeleteMapping("/{id}/cancel")
     @PreAuthorize("hasAuthority('FOLLOWUP_CANCEL')")
-    public ResponseEntity<ApiResponse<FollowUpResponseDTO>> cancel(
+    public ResponseEntity<ApiResponse<Void>> cancel(
             @PathVariable UUID id
     ) {
-
-        FollowUpResponseDTO cancelled = service.cancelar(id);
+        service.cancelarPorLead(id);
 
         return ResponseEntity.status(HttpStatus.OK).body(
                 new ApiResponse<>(
                         true,
-                        cancelled,
+                        null,
                         "Ciclo de Follow-ups cancelado com sucesso"
                 )
         );

@@ -23,6 +23,16 @@ public interface FollowUpRepository extends JpaRepository<FollowUp, UUID> {
 
     Optional<FollowUp> findByLead_IdAndAtualTrue(UUID leadId);
 
+    @Query("""
+                SELECT f
+                FROM FollowUp f
+                WHERE f.lead.id = :leadId
+                AND f.atual = true
+            """)
+    Optional<FollowUp> findCurrentByLeadId(
+            @Param("leadId") UUID leadId
+    );
+
     Page<FollowUp> findByAtualTrueAndLead_User_Id(UUID userId, Pageable pageable);
 
     boolean existsByLead_Id(UUID leadId);
@@ -64,13 +74,13 @@ public interface FollowUpRepository extends JpaRepository<FollowUp, UUID> {
     );
 
     @Query("""
-    SELECT COUNT(f)
-    FROM FollowUp f
-    WHERE f.atual = true
-      AND f.lead.user.id = :userId
-      AND f.status = :status
-      AND f.proximoContato < :inicioDeHoje
-""")
+                SELECT COUNT(f)
+                FROM FollowUp f
+                WHERE f.atual = true
+                  AND f.lead.user.id = :userId
+                  AND f.status = :status
+                  AND f.proximoContato < :inicioDeHoje
+            """)
     Long countAtrasadosByUser(
             @Param("userId") UUID userId,
             @Param("status") FollowUpStatus status,
@@ -121,7 +131,7 @@ public interface FollowUpRepository extends JpaRepository<FollowUp, UUID> {
                             OR f.proximoContato IS NULL
                         )
                     )
-                    
+            
                     OR (
                         :status <> :pendente
                         AND :status <> :atrasado
@@ -170,12 +180,12 @@ public interface FollowUpRepository extends JpaRepository<FollowUp, UUID> {
     );
 
     @Query("""
-    SELECT COUNT(f)
-    FROM FollowUp f
-    WHERE f.atual = true
-      AND f.status = :status
-      AND f.proximoContato < :inicioDeHoje
-""")
+                SELECT COUNT(f)
+                FROM FollowUp f
+                WHERE f.atual = true
+                  AND f.status = :status
+                  AND f.proximoContato < :inicioDeHoje
+            """)
     Long countAllAtrasados(
             @Param("status") FollowUpStatus status,
             @Param("inicioDeHoje") LocalDateTime inicioDeHoje
@@ -196,28 +206,28 @@ public interface FollowUpRepository extends JpaRepository<FollowUp, UUID> {
     );
 
     @Query("""
-    SELECT new com.VastaImoveis.CRM.LeadBusinessRules.FollowUp.Entity.dto.FollowUpStatusCountDTO(
-        f.status,
-        COUNT(f)
-    )
-    FROM FollowUp f
-    WHERE f.atual = true
-      AND (:userId IS NULL OR f.lead.user.id = :userId)
-    GROUP BY f.status
-    ORDER BY f.status
-""")
+                SELECT new com.VastaImoveis.CRM.LeadBusinessRules.FollowUp.Entity.dto.FollowUpStatusCountDTO(
+                    f.status,
+                    COUNT(f)
+                )
+                FROM FollowUp f
+                WHERE f.atual = true
+                  AND (:userId IS NULL OR f.lead.user.id = :userId)
+                GROUP BY f.status
+                ORDER BY f.status
+            """)
     List<FollowUpStatusCountDTO> countCurrentByStatus(
             @Param("userId") UUID userId
     );
 
     @Query("""
-    SELECT COUNT(f)
-    FROM FollowUp f
-    WHERE f.atual = true
-      AND (:userId IS NULL OR f.lead.user.id = :userId)
-      AND f.status = :status
-      AND f.proximoContato < :inicioDeHoje
-""")
+                SELECT COUNT(f)
+                FROM FollowUp f
+                WHERE f.atual = true
+                  AND (:userId IS NULL OR f.lead.user.id = :userId)
+                  AND f.status = :status
+                  AND f.proximoContato < :inicioDeHoje
+            """)
     Long countAtrasados(
             @Param("status") FollowUpStatus status,
             @Param("inicioDeHoje") LocalDateTime inicioDeHoje,
@@ -225,18 +235,20 @@ public interface FollowUpRepository extends JpaRepository<FollowUp, UUID> {
     );
 
     @Query("""
-    SELECT COUNT(f)
-    FROM FollowUp f
-    WHERE f.atual = true
-      AND (:userId IS NULL OR f.lead.user.id = :userId)
-      AND f.status = :status
-      AND f.proximoContato >= :inicioDeHoje
-      AND f.proximoContato < :inicioDeAmanha
-""")
+                SELECT COUNT(f)
+                FROM FollowUp f
+                WHERE f.atual = true
+                  AND (:userId IS NULL OR f.lead.user.id = :userId)
+                  AND f.status = :status
+                  AND f.proximoContato >= :inicioDeHoje
+                  AND f.proximoContato < :inicioDeAmanha
+            """)
     Long countToday(
             @Param("status") FollowUpStatus status,
             @Param("inicioDeHoje") LocalDateTime inicioDeHoje,
             @Param("inicioDeAmanha") LocalDateTime inicioDeAmanha,
             @Param("userId") UUID userId
     );
+
+    void deleteAllByLead_Id(UUID leadId);
 }

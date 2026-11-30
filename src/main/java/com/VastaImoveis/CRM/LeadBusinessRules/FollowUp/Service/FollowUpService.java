@@ -266,6 +266,42 @@ public class FollowUpService {
         );
     }
 
+    @Transactional
+    public FollowUpResponseDTO cloneFollowUp(UUID leadId) {
+
+        FollowUp anterior = followUpRepository
+                .findCurrentByLeadId(leadId)
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Follow Up atual não encontrado para o Lead informado"
+                        )
+                );
+
+        exigirFollowUpAtual(anterior);
+        exigirStatusAcionavel(anterior);
+
+        FollowUp novo = FollowUpMapper.cloneMapper(anterior);
+
+        LocalDateTime agora = LocalDateTime.now();
+
+        anterior.setStatus(FollowUpStatus.CONCLUIDO);
+        anterior.setEncerradoEm(agora);
+        anterior.setAtual(false);
+
+        anterior.setDiasEmAtraso(
+                FollowUpMapper.calcularDiasAtraso(
+                        anterior.getProximoContato(),
+                        agora
+                )
+        );
+
+        followUpRepository.saveAndFlush(anterior);
+
+        return FollowUpMapper.toResponse(
+                followUpRepository.save(novo)
+        );
+    }
+
     // Cria o próximo número somente após concluir o atual.
     @Transactional
     public FollowUpResponseDTO agendarProximo(
@@ -423,33 +459,8 @@ public class FollowUpService {
     }
 
     @Transactional
-    public FollowUpResponseDTO cancelar(UUID id) {
-
-        FollowUp followUp = buscarEntidade(id);
-
-        exigirFollowUpAtual(followUp);
-
-        exigirStatusAcionavel(
-                followUp);
-
-        LocalDateTime agora = LocalDateTime.now();
-
-        followUp.setStatus(FollowUpStatus.CANCELADO);
-
-        followUp.setAtual(false);
-
-        followUp.setEncerradoEm(agora);
-
-        followUp.setDiasEmAtraso(
-                FollowUpMapper.calcularDiasAtraso(
-                        followUp.getProximoContato(),
-                        agora
-                )
-        );
-
-        return FollowUpMapper.toResponse(
-                followUpRepository.save(followUp)
-        );
+    public void cancelarPorLead(UUID leadId) {
+        followUpRepository.deleteAllByLead_Id(leadId);
     }
 
     private List<FollowUpStatusCountDTO> calcularStatusEfetivos(
