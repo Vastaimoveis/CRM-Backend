@@ -45,13 +45,18 @@ public interface LeadRepository extends JpaRepository<Lead, UUID> {
     );
 
     Page<Lead> findByStatusNotAndUser_Id(StatusLead status, UUID userId, Pageable pageable);
-    @Query("""
 
-                 SELECT new com.VastaImoveis.CRM.LeadBusinessRules.Lead.Entity.dto.StatusCount(l.status, COUNT(l))
-                FROM Lead l
-                WHERE (:user IS NULL OR l.user = :user)
-                GROUP BY l.status
-            """)
+    @Query("""
+    SELECT new com.VastaImoveis.CRM.LeadBusinessRules.Lead.Entity.dto.StatusCount(
+        l.status,
+        COUNT(l)
+    )
+    FROM Lead l
+    WHERE
+        (:user IS NULL OR l.user = :user)
+        AND l.status <> com.VastaImoveis.CRM.LeadBusinessRules.Lead.Entity.Domain.StatusLead.ENCERRADO
+    GROUP BY l.status
+""")
     List<StatusCount> countByStatus(User user);
 
     @Query("""
@@ -60,10 +65,12 @@ public interface LeadRepository extends JpaRepository<Lead, UUID> {
         COUNT(l)
     )
     FROM Lead l
-    WHERE (:userId IS NULL OR l.user.id = :userId)
+    WHERE
+        (:userId IS NULL OR l.user.id = :userId)
+        AND l.status <> com.VastaImoveis.CRM.LeadBusinessRules.Lead.Entity.Domain.StatusLead.ENCERRADO
     GROUP BY l.status
 """)
-    List<StatusCount> countByStatusByUser(@Param("userId") UUID userId);
+    List<StatusCount> countByStatusByUser(UUID userId);
 
     @Query("""
     SELECT l
