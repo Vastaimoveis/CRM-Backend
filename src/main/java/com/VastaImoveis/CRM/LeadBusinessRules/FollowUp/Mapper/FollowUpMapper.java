@@ -159,15 +159,15 @@ public class FollowUpMapper {
     static public FollowUp cloneMapper(FollowUp anterior) {
 
         FollowUp novo = new FollowUp();
-        Integer dias = DIAS_POR_ATENDIMENTO.get(anterior.getFollowUpAtual());
         LocalDateTime criadoEm = LocalDateTime.now();
+        Integer dias = 1;
 
         novo.setLead(anterior.getLead());
         novo.setFollowUpAtual(anterior.getFollowUpAtual());
         novo.setFollowUpTotal(anterior.getFollowUpTotal());
         novo.setStatus(FollowUpStatus.PENDENTE);
         novo.setAtual(true);
-        novo.setProximoContato(criadoEm.plusDays(dias));
+        novo.setProximoContato(criadoEm.minusDays(dias));
         novo.setObservacao(anterior.getObservacao());
 
         return novo;
