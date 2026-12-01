@@ -280,7 +280,10 @@ public class FollowUpController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate endDate,
 
-            @PageableDefault(size = 10)
+            @PageableDefault(
+                    size = 10,
+                    sort = {"proximoContato", "id"}
+            )
             Pageable pageable
     ) {
 
@@ -324,7 +327,10 @@ public class FollowUpController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate endDate,
 
-            @PageableDefault(size = 10)
+            @PageableDefault(
+                    size = 10,
+                    sort = {"proximoContato", "id"}
+            )
             Pageable pageable
     ) {
 

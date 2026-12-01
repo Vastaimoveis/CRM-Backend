@@ -147,8 +147,7 @@ public interface FollowUpRepository extends JpaRepository<FollowUp, UUID> {
                 AND (
                     f.proximoContato < :endDate
                 )
-            
-                ORDER BY f.proximoContato ASC, f.id ASC
+                
             """)
     Page<FollowUp> filter(
             @Param("search") String search,
