@@ -111,7 +111,7 @@ AND (
 AND (
      l.createdAt < :endDate
 )
-ORDER BY l.createdAt DESC
+ORDER BY l.createdAt DESC, l.id DESC
 """)
     Page<Lead> filter(
             @Param("search") String search,

@@ -164,10 +164,9 @@ public class LeadService {
     public Page<LeadResponseDTO> findByStatus(Pageable pageable, StatusLead status) {
         User user = SecurityUtils.getCurrentUser();
 
-        if (!user.getRole().getName().equals("GERENTE") || user.getRole().getName().equals("ADMIN") && status.equals(StatusLead.ENCERRADO)) {
+        if (!user.hasPermission(PermissionName.LEAD_ASSIGN)) {
             throw new BusinessException("Você não tem acesso a essa chamada");
         }
-
         Page<Lead> page = repository.findByStatus(status, pageable);
         List<UUID> leadIds = page.getContent()
                 .stream().map(Lead::getId).toList();
