@@ -324,6 +324,7 @@ public class LeadService {
     }
 
     public LeadResponseDTO update(UUID id, LeadRequestDTO dto) {
+
         User user = SecurityUtils.getCurrentUser();
 
         Lead lead = repository.findById(id)
@@ -334,25 +335,39 @@ public class LeadService {
             throw new BusinessException("Você não pode editar este Lead");
         }
 
-        if (lead.getEmail() != null) {
-            // 🔥 Regra: evitar duplicidade de email
-            if (!lead.getEmail().equals(dto.getEmail()) &&
-                    repository.existsByEmail(dto.getEmail())) {
-                throw new BusinessException("Email já cadastrado");
-            }
+        String telefoneAtual = lead.getTelefone();
+        String emailAtual = lead.getEmail();
+
+        boolean podeEditarTelefone =
+                user.hasPermission(PermissionName.LEAD_EDIT_PHONE);
+
+        // Validação de e-mail
+        if (!Objects.equals(emailAtual, dto.getEmail())
+                && dto.getEmail() != null
+                && repository.existsByEmail(dto.getEmail())) {
+            throw new BusinessException("Email já cadastrado");
         }
-        if (!user.hasPermission(PermissionName.LEAD_EDIT_PHONE) && !dto.getTelefone().isEmpty()) {
-            throw new BusinessException("Você não tem permissão para alterar o telefone");
-        }
-        if (!lead.getTelefone().equals(dto.getTelefone()) &&
-                repository.existsByTelefone(dto.getTelefone())) {
+
+        // Validação de telefone somente para quem pode alterá-lo
+        if (podeEditarTelefone
+                && !Objects.equals(telefoneAtual, dto.getTelefone())
+                && dto.getTelefone() != null
+                && repository.existsByTelefone(dto.getTelefone())) {
             throw new BusinessException("Telefone já cadastrado");
         }
-        Lead updated = repository.save(LeadMapper.updateEntity(lead, dto));
 
-        return LeadMapper.toDTO(updated);
+        Lead updated = LeadMapper.updateEntity(lead, dto);
+
+        // Preserva o telefone para usuários sem permissão
+        if (!podeEditarTelefone) {
+            updated.setTelefone(telefoneAtual);
+        }
+
+        Lead saved = repository.save(updated);
+
+        return LeadMapper.toDTO(saved);
     }
-
+    
     public LeadResponseDTO patchLeadStatus(UUID id, StatusLead status) {
         Lead lead = repository.findById(id)
                 .orElseThrow(() -> new BusinessException("Lead não encontrado em patch Status"));
