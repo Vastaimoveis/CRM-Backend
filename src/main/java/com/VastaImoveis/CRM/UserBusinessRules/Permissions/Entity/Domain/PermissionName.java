@@ -14,6 +14,7 @@ public enum PermissionName {
     USER_VIEW,
     USER_VISUAL,
     USER_CREATE,
+    USER_CREATE_ANY_REGION,
     USER_EDIT,
     USER_DELETE,
     USER_CHANGE_ROLE,

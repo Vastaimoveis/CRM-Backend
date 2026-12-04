@@ -66,6 +66,10 @@ public class SecurityConfig {
                                 .requestMatchers("/auth/me").authenticated()
                                 .requestMatchers(HttpMethod.POST, "/public/leads").permitAll()
                                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                                .requestMatchers(
+                                        "/users/invitations/validate",
+                                        "/users/invitations/activate"
+                                ).permitAll()
                                 .anyRequest().authenticated()
                 )
                 .exceptionHandling(exception -> exception
@@ -81,7 +85,8 @@ public class SecurityConfig {
                                     "Você não possui permissão para acessar este recurso"
                             );
                         })
-                );
+                )
+        ;
         return http.build();
     }
 

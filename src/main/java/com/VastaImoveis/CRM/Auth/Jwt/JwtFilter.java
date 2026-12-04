@@ -32,6 +32,26 @@ public class JwtFilter extends OncePerRequestFilter {
     }
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+
+        String path = request.getServletPath();
+
+        // Ignora rotas de autenticação
+        if (path.startsWith("/auth")) {
+            return true;
+        }
+
+        // Ignora preflight CORS
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+
+        // Rotas públicas de convite
+        return path.equals("/users/invitations/validate")
+                || path.equals("/users/invitations/activate");
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain)

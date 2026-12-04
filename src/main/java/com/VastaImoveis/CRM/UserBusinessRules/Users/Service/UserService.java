@@ -49,7 +49,7 @@ public class UserService {
             throw new BusinessException("Email já cadastrado");
         }
 
-        String telefone = dto.getTelefone().toLowerCase().trim();
+        String telefone = dto.getTelefone().trim();
         Role role = roleRepository.findById(dto.getRole())
                 .orElseThrow(() -> new BusinessException("Role não encontrada"));
         User user = new User();
@@ -64,7 +64,7 @@ public class UserService {
     public Page<UserResponseDTO> listUserByRegiao(RegiaoUsers regiaoUsers, Pageable pageable) {
         User user = SecurityUtils.getCurrentUser();
         assert user != null;
-        if (user.hasPermission(PermissionName.USER_VIEW)) {
+        if (!user.hasPermission(PermissionName.USER_VIEW)) {
             throw new BusinessException("Você não tem acesso a essa chamada");
         }
 
@@ -74,7 +74,7 @@ public class UserService {
     public UserResponseDTO update(UUID id, UserRequestDTO dto) {
         User userAtual = SecurityUtils.getCurrentUser();
         assert userAtual != null;
-        if (userAtual.hasPermission(PermissionName.USER_EDIT)) {
+        if (!userAtual.hasPermission(PermissionName.USER_EDIT)) {
             throw new BusinessException("Você não tem acesso a essa chamada");
         }
         User user = repository.findById(id)

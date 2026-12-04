@@ -31,7 +31,7 @@ public class User {
     private Role newRole;
 
     @Enumerated(EnumType.STRING)
-    @JoinColumn(name = "role_id", nullable = false)
+    @Column(name = "role", nullable = false)
     private RoleUsers role;
 
     @Enumerated(EnumType.STRING)
