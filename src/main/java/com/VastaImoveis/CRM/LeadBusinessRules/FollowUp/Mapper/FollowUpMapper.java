@@ -14,7 +14,7 @@ import java.util.Map;
 public class FollowUpMapper {
 
     private static final Map<Integer, Integer> DIAS_POR_ATENDIMENTO = Map.of(
-            1, 2,
+            1, 0,
             2, 5,
             3, 10,
             4, 20,
