@@ -75,7 +75,20 @@ public class RoleSeeder {
                             PermissionName.SCRIPT_VIEW_ALL,
                             PermissionName.SCRIPT_CREATE,
                             PermissionName.SCRIPT_EDIT,
-                            PermissionName.SCRIPT_DELETE
+                            PermissionName.SCRIPT_DELETE,
+
+                            PermissionName.PACKAGE_CREATE,
+                            PermissionName.PACKAGE_VIEW,
+                            PermissionName.PACKAGE_VIEW_ALL,
+                            PermissionName.PACKAGE_EDIT,
+                            PermissionName.PACKAGE_EDIT_ALL,
+                            PermissionName.PACKAGE_DELETE,
+
+                            PermissionName.DOCUMENT_VIEW,
+                            PermissionName.DOCUMENT_VIEW_ALL,
+                            PermissionName.DOCUMENT_UPLOAD,
+                            PermissionName.DOCUMENT_DOWNLOAD,
+                            PermissionName.DOCUMENT_DELETE
                     ));
             syncRole(
                     roleRepository,
@@ -107,7 +120,15 @@ public class RoleSeeder {
                             PermissionName.SCRIPT_VIEW,
                             PermissionName.SCRIPT_CREATE,
                             PermissionName.SCRIPT_EDIT,
-                            PermissionName.SCRIPT_DELETE
+                            PermissionName.SCRIPT_DELETE,
+
+                            PermissionName.PACKAGE_CREATE,
+                            PermissionName.PACKAGE_VIEW,
+                            PermissionName.PACKAGE_EDIT,
+
+                            PermissionName.DOCUMENT_VIEW,
+                            PermissionName.DOCUMENT_UPLOAD,
+                            PermissionName.DOCUMENT_DOWNLOAD
                     ));
         };
     }
