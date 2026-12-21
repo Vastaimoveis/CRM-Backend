@@ -87,6 +87,7 @@ public class RoleSeeder {
                             PermissionName.DOCUMENT_VIEW,
                             PermissionName.DOCUMENT_VIEW_ALL,
                             PermissionName.DOCUMENT_UPLOAD,
+                            PermissionName.DOCUMENT_UPLOAD_ALL,
                             PermissionName.DOCUMENT_DOWNLOAD,
                             PermissionName.DOCUMENT_DELETE
                     ));

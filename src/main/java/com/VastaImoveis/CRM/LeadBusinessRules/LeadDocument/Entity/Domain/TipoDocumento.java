@@ -3,14 +3,14 @@ package com.VastaImoveis.CRM.LeadBusinessRules.LeadDocument.Entity.Domain;
 public enum TipoDocumento {
     // REGISTRADO
     CPF_RG_CNH,
-    HOLERITE,
-    ESTADO_CIVIL,
+    CERTIDAO,
     COMPROVANTE_RESIDENCIA,
-    CARTEIRA_TRABALHO,
+    HOLERITE,
     EXTRATO_FGTS,
-
-    // MISTA
+    CARTEIRA_TRABALHO,
     IMPOSTO_RENDA,
+    ESTADO_CIVIL,
     EXTRATO_BANCARIO,
     OUTROS
+
 }

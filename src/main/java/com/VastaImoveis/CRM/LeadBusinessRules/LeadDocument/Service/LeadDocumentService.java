@@ -16,6 +16,7 @@ import com.VastaImoveis.CRM.LeadBusinessRules.LeadPackageParticipant.Entity.Doma
 import com.VastaImoveis.CRM.LeadBusinessRules.LeadPackageParticipant.Repository.LeadPackageParticipantRepository;
 import com.VastaImoveis.CRM.Storage.CloudflareR2StorageService;
 import com.VastaImoveis.CRM.Storage.DTO.DocumentStorageAuditDTO;
+import com.VastaImoveis.CRM.UserBusinessRules.Permissions.Entity.Domain.Permission;
 import com.VastaImoveis.CRM.UserBusinessRules.Permissions.Entity.Domain.PermissionName;
 import com.VastaImoveis.CRM.UserBusinessRules.Users.Entity.Domain.User;
 import com.VastaImoveis.CRM.shared.utils.SecurityUtils;
@@ -205,7 +206,7 @@ public class LeadDocumentService {
 
         User currentUser = getCurrentUser();
 
-        requirePermission(currentUser, PermissionName.DOCUMENT_UPLOAD);
+        requireUploadPermission(currentUser);
 
         LeadPackage leadPackage = findAndValidatePackageOwnership(
                 packageId,
@@ -268,7 +269,7 @@ public class LeadDocumentService {
 
         User currentUser = getCurrentUser();
 
-        requirePermission(currentUser, PermissionName.DOCUMENT_UPLOAD);
+        requireUploadPermission(currentUser);
 
         // Bloqueia a pasta durante a confirmação.
         LeadPackage leadPackage = leadPackageRepository
@@ -401,7 +402,7 @@ public class LeadDocumentService {
 
         User currentUser = getCurrentUser();
 
-        requirePermission(currentUser, PermissionName.DOCUMENT_UPLOAD);
+        requireUploadPermission(currentUser);
 
         LeadPackage leadPackage = leadPackageRepository
                 .findByIdForUpdate(packageId)
@@ -719,7 +720,9 @@ public class LeadDocumentService {
                 && leadPackage.getLead().getUser().getId()
                 .equals(currentUser.getId());
 
-        if (!isOwner) {
+        boolean hasPermission = currentUser.hasPermission(PermissionName.DOCUMENT_UPLOAD_ALL);
+
+        if (!isOwner && !hasPermission) {
             throw new AccessDeniedException(
                     "Você não possui permissão para modificar os documentos deste package."
             );
@@ -806,5 +809,22 @@ public class LeadDocumentService {
         return safeName.length() > 255
                 ? safeName.substring(0, 255)
                 : safeName;
+    }
+
+    private void requireUploadPermission(User user) {
+
+        boolean canUpload = user.hasPermission(
+                PermissionName.DOCUMENT_UPLOAD
+        );
+
+        boolean canUploadAll = user.hasPermission(
+                PermissionName.DOCUMENT_UPLOAD_ALL
+        );
+
+        if (!canUpload && !canUploadAll) {
+            throw new AccessDeniedException(
+                    "Você não possui permissão para enviar documentos."
+            );
+        }
     }
 }
